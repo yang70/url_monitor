@@ -1,0 +1,17 @@
+[Unit]
+Description=URL Monitor Solid Queue Workers
+After=network.target
+
+[Service]
+Type=simple
+User=deploy
+WorkingDirectory=/home/deploy/url_monitor
+Environment=RAILS_ENV=production
+Environment=RAILS_LOG_TO_STDOUT=true
+EnvironmentFile=/home/deploy/url_monitor/.env.production
+ExecStart=/home/deploy/url_monitor/bin/start_with_monitoring
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,17 @@
+[Unit]
+Description=URL Monitor Rails Web Server
+After=network.target
+
+[Service]
+Type=simple
+User=deploy
+WorkingDirectory=/home/deploy/url_monitor
+Environment=RAILS_ENV=production
+Environment=RAILS_LOG_TO_STDOUT=true
+EnvironmentFile=/home/deploy/url_monitor/.env.production
+ExecStart=/home/deploy/.rbenv/shims/bundle exec rails server -b 0.0.0.0 -p 3000
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

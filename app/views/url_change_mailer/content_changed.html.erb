@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>URL Content Changed</title>
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .header {
+        background: #007bff;
+        color: white;
+        padding: 20px;
+        border-radius: 8px 8px 0 0;
+        text-align: center;
+      }
+      .content {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 0 0 8px 8px;
+        border: 1px solid #dee2e6;
+        border-top: none;
+      }
+      .url-info {
+        background: white;
+        padding: 15px;
+        border-radius: 4px;
+        margin: 15px 0;
+        border-left: 4px solid #007bff;
+      }
+      .analysis {
+        background: #e9ecef;
+        padding: 15px;
+        border-radius: 4px;
+        margin: 15px 0;
+      }
+      .timestamp {
+        color: #666;
+        font-size: 0.9em;
+      }
+      .url-link {
+        color: #007bff;
+        text-decoration: none;
+        word-break: break-all;
+      }
+      .url-link:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>🔍 URL Content Changed</h1>
+      <p>We detected changes in your monitored URL</p>
+    </div>
+
+    <div class="content">
+      <div class="url-info">
+        <h3>📄 <%= @description %></h3>
+        <p><strong>URL:</strong> <a href="<%= @url %>" class="url-link"><%= @url %></a></p>
+        <p class="timestamp"><strong>Checked at:</strong> <%= @checked_at.strftime("%B %d, %Y at %I:%M %p") %></p>
+      </div>
+
+      <div class="analysis">
+        <h3>🤖 AI Analysis</h3>
+        <p><%= simple_format(@analysis) %></p>
+      </div>
+
+      <p>
+        <strong>What to do next:</strong><br>
+        Visit the URL to see the changes, or check your monitoring dashboard for more details.
+      </p>
+
+      <hr style="border: none; border-top: 1px solid #dee2e6; margin: 20px 0;">
+
+      <p style="font-size: 0.9em; color: #666;">
+        This email was sent by URL Monitor. If you no longer want to receive these notifications,
+        please update your monitoring settings.
+      </p>
+    </div>
+  </body>
+</html>

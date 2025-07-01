@@ -1,0 +1,70 @@
+#!/usr/bin/env ruby
+
+# Gmail SMTP Test Script for URL Monitor
+# This script tests your Gmail SMTP configuration
+
+require_relative '../config/environment'
+
+puts "🧪 Testing Gmail SMTP Configuration..."
+puts "=" * 50
+
+# Check environment variables
+if ENV['GMAIL_USERNAME'].blank?
+  puts "❌ GMAIL_USERNAME not set in .env file"
+  exit 1
+end
+
+if ENV['GMAIL_APP_PASSWORD'].blank?
+  puts "❌ GMAIL_APP_PASSWORD not set in .env file"
+  exit 1
+end
+
+puts "✅ Gmail username: #{ENV['GMAIL_USERNAME']}"
+puts "✅ Gmail app password: #{ENV['GMAIL_APP_PASSWORD'][0..3]}#{'*' * (ENV['GMAIL_APP_PASSWORD'].length - 4)}"
+puts
+
+# Test email delivery
+begin
+  puts "📧 Sending test email..."
+
+  # Create a temporary MonitoredUrl object for testing
+  test_url = MonitoredUrl.new(
+    url: 'https://example.com',
+    description: 'Gmail SMTP Test',
+    email: ENV['GMAIL_USERNAME'],
+    last_checked: Time.current
+  )
+
+  test_analysis = <<~SUMMARY
+    🎉 Congratulations! Your Gmail SMTP configuration is working correctly.
+
+    This test email confirms that:
+    ✅ Your Gmail credentials are valid
+    ✅ SMTP connection is established
+    ✅ Email delivery is functional
+
+    You can now add URLs to monitor and receive notifications when content changes!
+  SUMMARY
+
+  test_email = UrlChangeMailer.content_changed(test_url, test_analysis)
+  test_email.deliver_now
+
+  puts "✅ Test email sent successfully!"
+  puts "📬 Check your inbox (and spam folder) for the test email"
+  puts
+  puts "🎉 Gmail SMTP is configured correctly!"
+  puts "   You can now start monitoring URLs and receiving notifications."
+
+rescue => e
+  puts "❌ Email delivery failed:"
+  puts "   Error: #{e.message}"
+  puts
+  puts "🔧 Troubleshooting tips:"
+  puts "   1. Verify your Gmail username and app password in .env"
+  puts "   2. Make sure 2-Factor Authentication is enabled on Gmail"
+  puts "   3. Check that you're using an App Password (not regular password)"
+  puts "   4. See GMAIL_SETUP.md for detailed instructions"
+  puts "   5. Check log/development.log for more error details"
+
+  exit 1
+end

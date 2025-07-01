@@ -1,0 +1,79 @@
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="h4 mb-0">✏️ Edit URL Monitor</h2>
+        </div>
+        <div class="card-body">
+          <%= form_with(model: @monitored_url, local: true) do |form| %>
+            <% if @monitored_url.errors.any? %>
+              <div class="alert alert-danger">
+                <h4><%= pluralize(@monitored_url.errors.count, "error") %> prohibited this URL from being saved:</h4>
+                <ul class="mb-0">
+                  <% @monitored_url.errors.full_messages.each do |message| %>
+                    <li><%= message %></li>
+                  <% end %>
+                </ul>
+              </div>
+            <% end %>
+
+            <div class="mb-3">
+              <%= form.label :description, class: "form-label" %>
+              <%= form.text_field :description, class: "form-control" %>
+              <div class="form-text">Update the descriptive name for this URL.</div>
+            </div>
+
+            <div class="mb-3">
+              <%= form.label :url, "URL to Monitor", class: "form-label" %>
+              <%= form.url_field :url, class: "form-control" %>
+              <div class="form-text">
+                <strong>Warning:</strong> Changing the URL will reset the content monitoring.
+                We'll start fresh with the new URL.
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <%= form.label :email, "Email for Notifications", class: "form-label" %>
+              <%= form.email_field :email, class: "form-control" %>
+              <div class="form-text">Change notifications will be sent to this email address.</div>
+            </div>
+
+            <div class="mb-3">
+              <%= form.label :frequency_minutes, "Check Frequency", class: "form-label" %>
+              <%= form.select :frequency_minutes,
+                  options_for_select(MonitoredUrl::FREQUENCY_OPTIONS, @monitored_url.frequency_minutes),
+                  {},
+                  { class: "form-select" } %>
+              <div class="form-text">How often should we check this URL for changes?</div>
+            </div>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+              <%= link_to "Cancel", @monitored_url, class: "btn btn-outline-secondary" %>
+              <%= form.submit "Update Monitor", class: "btn btn-primary" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <% if @monitored_url.persisted? %>
+        <div class="mt-4">
+          <div class="card border-info">
+            <div class="card-body">
+              <h5 class="card-title text-info">ℹ️ Current Status</h5>
+              <p class="card-text">
+                <% if @monitored_url.last_checked %>
+                  This URL was last checked <%= time_ago_in_words(@monitored_url.last_checked) %> ago.
+                  Monitoring will continue with any changes you make.
+                <% else %>
+                  This URL monitoring was recently set up and the first check is in progress.
+                <% end %>
+              </p>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>1>MonitoredUrls#edit</h1>
+<p>Find me in app/views/monitored_urls/edit.html.erb</p>

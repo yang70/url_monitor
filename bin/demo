@@ -1,0 +1,79 @@
+#!/usr/bin/env ruby
+# Complete feature demonstration script for URL Monitor
+
+require_relative '../config/environment'
+
+puts "🔍 URL Monitor - Complete Feature Demonstration"
+puts "=" * 50
+puts
+
+# Show overall statistics
+total_urls = MonitoredUrl.count
+active_urls = MonitoredUrl.active.count
+inactive_urls = MonitoredUrl.inactive.count
+
+puts "📊 System Overview:"
+puts "  Total URLs: #{total_urls}"
+puts "  Active: #{active_urls}"
+puts "  Inactive: #{inactive_urls}"
+puts
+
+# Demonstrate frequency options
+puts "⏰ Available Monitoring Frequencies:"
+MonitoredUrl::FREQUENCY_OPTIONS.each do |label, minutes|
+  puts "  #{label} (#{minutes} minutes)"
+end
+puts
+
+# Show URL details with status
+puts "📋 Current Monitored URLs:"
+MonitoredUrl.find_each.with_index(1) do |url, index|
+  status_icon = url.active? ? "✅" : "⏸️"
+  puts "#{index}. #{status_icon} #{url.description}"
+  puts "   URL: #{url.url}"
+  puts "   Email: #{url.email}"
+  puts "   Frequency: Every #{url.frequency_in_words}"
+  puts "   Status: #{url.status_label}"
+
+  if url.active? && url.last_checked
+    puts "   Last checked: #{url.last_checked.strftime('%Y-%m-%d %H:%M:%S')}"
+    if url.next_check_time
+      puts "   Next check: #{url.next_check_time.strftime('%Y-%m-%d %H:%M:%S')}"
+    end
+  elsif url.active?
+    puts "   Status: Initial check pending"
+  else
+    puts "   Last active: #{url.last_checked ? url.last_checked.strftime('%Y-%m-%d %H:%M:%S') : 'Never'}"
+  end
+  puts
+end
+
+# Show available actions
+puts "🛠️  Available Management Actions:"
+puts "  • Start/Stop monitoring individual URLs"
+puts "  • Change monitoring frequency (5 minutes to 1 week)"
+puts "  • Update email notifications"
+puts "  • Edit URL descriptions"
+puts "  • Permanently delete URL monitors"
+puts
+
+# Show integration capabilities
+puts "🔗 Integration Features:"
+puts "  • REST API for programmatic control"
+puts "  • Rake tasks for automation"
+puts "  • Background job processing"
+puts "  • AI-powered content analysis via ChatGPT"
+puts "  • Email notifications with HTML and text formats"
+puts
+
+puts "✨ Features Demonstrated:"
+puts "  ✅ Custom monitoring frequencies per URL"
+puts "  ✅ Start/stop monitoring controls"
+puts "  ✅ Real-time status tracking"
+puts "  ✅ Comprehensive management interface"
+puts "  ✅ Background job scheduling"
+puts "  ✅ Error handling and retry logic"
+puts
+
+puts "🚀 Ready for production deployment!"
+puts "Visit http://localhost:3000 to access the web interface."

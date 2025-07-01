@@ -1,0 +1,190 @@
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-co          </div>
+
+          <% if @monitored_url.initial_analysis.present? || @monitored_url.content_selector.present? %>
+            <div class="card mt-4">
+              <div class="card-header">
+                <h5 class="mb-0">🤖 AI Content Analysis</h5>
+              </div>
+              <div class="card-body">
+                <% if @monitored_url.initial_analysis.present? %>
+                  <div class="mb-3">
+                    <strong>Analysis:</strong><br>
+                    <small class="text-muted"><%= @monitored_url.initial_analysis %></small>
+                  </div>
+                <% end %>
+
+                <% if @monitored_url.content_selector.present? %>
+                  <div class="mb-3">
+                    <strong>Content Selector:</strong><br>
+                    <small class="font-monospace text-info">
+                      <%= @monitored_url.content_selector %>
+                    </small>
+                    <br>
+                    <small class="text-muted">
+                      Type: <%= @monitored_url.content_selector_type&.upcase || 'CSS' %>
+                    </small>
+                  </div>
+
+                  <div class="alert alert-info">
+                    <small>
+                      🎯 <strong>Smart Monitoring Active:</strong>
+                      Only changes to the specific content section will trigger notifications,
+                      making monitoring more precise and reducing false alerts.
+                    </small>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+
+          <div class="card mt-4">
+            <div class="card-header">
+              <h5 class="mb-0">⚙️ Controls</h5>
+            </div>
+            <div class="card-body">
+              <div class="d-grid gap-2">tween align-items-center mb-4">
+        <h1 class="h2"><%= @monitored_url.description %></h1>
+        <div>
+          <%= link_to "Edit", edit_monitored_url_path(@monitored_url), class: "btn btn-outline-primary" %>
+          <%= link_to "Back to Dashboard", monitored_urls_path, class: "btn btn-outline-secondary" %>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-8">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="mb-0">📄 URL Details</h5>
+            </div>
+            <div class="card-body">
+              <div class="mb-3">
+                <strong>URL:</strong><br>
+                <%= link_to @monitored_url.url, @monitored_url.url,
+                    target: "_blank", class: "text-primary text-break" %>
+              </div>
+
+              <div class="mb-3">
+                <strong>Description:</strong><br>
+                <%= @monitored_url.description %>
+              </div>
+
+              <div class="mb-3">
+                <strong>Email Notifications:</strong><br>
+                📧 <%= @monitored_url.email %>
+              </div>
+
+              <div class="mb-3">
+                <strong>Created:</strong><br>
+                <%= @monitored_url.created_at.strftime("%B %d, %Y at %I:%M %p") %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="mb-0">📊 Monitoring Status</h5>
+            </div>
+            <div class="card-body">
+              <div class="mb-3">
+                <div class="d-flex align-items-center mb-2">
+                  <span class="badge <%= @monitored_url.status_badge_class %> me-2">
+                    <%= @monitored_url.status_label %>
+                  </span>
+                  <small class="text-muted">
+                    <%= @monitored_url.active? ? 'Monitoring is running' : 'Monitoring is stopped' %>
+                  </small>
+                </div>
+
+                <% if @monitored_url.active? && @monitored_url.last_checked %>
+                  <strong>Last Checked:</strong><br>
+                  <small class="text-muted">
+                    <%= @monitored_url.last_checked.strftime("%B %d, %Y at %I:%M %p") %><br>
+                    (<%= time_ago_in_words(@monitored_url.last_checked) %> ago)
+                  </small>
+                <% elsif @monitored_url.active? %>
+                  <strong>Status:</strong><br>
+                  <small class="text-muted">
+                    The first content check is being performed.
+                    You'll start receiving notifications once monitoring begins.
+                  </small>
+                <% else %>
+                  <strong>Status:</strong><br>
+                  <small class="text-muted">Monitoring stopped</small>
+                <% end %>
+              </div>
+
+              <% if @monitored_url.content_hash %>
+                <div class="mb-3">
+                  <strong>Content Hash:</strong><br>
+                  <small class="font-monospace text-muted">
+                    <%= @monitored_url.content_hash&.truncate(16) %>...
+                  </small>
+                </div>
+              <% end %>
+
+              <div class="mb-3">
+                <strong>Check Frequency:</strong><br>
+                <small class="text-muted">Every <%= @monitored_url.frequency_in_words %></small>
+              </div>
+
+              <% if @monitored_url.content_selector.present? %>
+                <div class="mb-3">
+                  <strong>Smart Monitoring:</strong><br>
+                  <small class="text-info">
+                    🎯 Monitoring specific content using <%= @monitored_url.content_selector_type %> selector
+                  </small>
+                </div>
+              <% end %>
+
+              <% if @monitored_url.next_check_time %>
+                <div class="mb-3">
+                  <strong>Next Check:</strong><br>
+                  <small class="text-muted">
+                    <%= @monitored_url.next_check_time.strftime("%B %d, %Y at %I:%M %p") %><br>
+                    (<%= time_ago_in_words(@monitored_url.next_check_time) %> from now)
+                  </small>
+                </div>
+              <% end %>
+            </div>
+          </div>
+
+          <div class="card mt-3">
+            <div class="card-header">
+              <h5 class="mb-0">⚙️ Actions</h5>
+            </div>
+            <div class="card-body">
+              <div class="d-grid gap-2">
+                <%= link_to "Edit Monitoring Settings", edit_monitored_url_path(@monitored_url),
+                    class: "btn btn-outline-primary" %>
+
+                <% if @monitored_url.active? %>
+                  <%= form_with url: stop_monitoring_monitored_url_path(@monitored_url), method: :patch, local: true, style: "display: inline-block;" do |form| %>
+                    <%= form.submit "Stop Monitoring",
+                        class: "btn btn-outline-warning w-100",
+                        data: { confirm: "Are you sure you want to stop monitoring this URL?" } %>
+                  <% end %>
+                <% else %>
+                  <%= form_with url: start_monitoring_monitored_url_path(@monitored_url), method: :patch, local: true, style: "display: inline-block;" do |form| %>
+                    <%= form.submit "Start Monitoring", class: "btn btn-outline-success w-100" %>
+                  <% end %>
+                <% end %>
+
+                <%= form_with model: @monitored_url, method: :delete, local: true, style: "display: inline-block;" do |form| %>
+                  <%= form.submit "Delete Permanently",
+                      class: "btn btn-outline-danger w-100",
+                      data: { confirm: "Are you sure you want to permanently delete this URL monitor? This action cannot be undone." } %>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>1>MonitoredUrls#show</h1>
+<p>Find me in app/views/monitored_urls/show.html.erb</p>

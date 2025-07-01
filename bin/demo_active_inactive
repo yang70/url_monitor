@@ -1,0 +1,48 @@
+#!/usr/bin/env ruby
+# Demo script to showcase the active/inactive monitoring functionality
+
+require_relative '../config/environment'
+
+puts "🔍 URL Monitor - Active/Inactive Demo"
+puts "=" * 50
+
+# Show current status
+puts "\n📊 Current Status:"
+puts "Total URLs: #{MonitoredUrl.count}"
+puts "Active URLs: #{MonitoredUrl.active.count}"
+puts "Inactive URLs: #{MonitoredUrl.inactive.count}"
+
+# Get the first URL for demonstration
+demo_url = MonitoredUrl.first
+
+if demo_url
+  puts "\n🎯 Demo with URL: #{demo_url.description}"
+  puts "Current status: #{demo_url.status_label}"
+
+  if demo_url.active?
+    puts "\n⏸️  Stopping monitoring..."
+    demo_url.stop_monitoring!
+    puts "Status is now: #{demo_url.status_label}"
+
+    puts "\n▶️  Starting monitoring again..."
+    demo_url.start_monitoring!
+    puts "Status is now: #{demo_url.status_label}"
+  else
+    puts "\n▶️  Starting monitoring..."
+    demo_url.start_monitoring!
+    puts "Status is now: #{demo_url.status_label}"
+  end
+else
+  puts "\n❌ No URLs found. Please add some URLs first:"
+  puts "rails db:seed"
+end
+
+puts "\n📊 Final Status:"
+puts "Active URLs: #{MonitoredUrl.active.count}"
+puts "Inactive URLs: #{MonitoredUrl.inactive.count}"
+
+puts "\n✨ Demo complete!"
+puts "\nYou can now:"
+puts "- Visit http://localhost:3000 to see the web interface"
+puts "- Use 'Stop Monitoring' and 'Start Monitoring' buttons"
+puts "- Run 'rails url_monitor:status' to see all URL statuses"

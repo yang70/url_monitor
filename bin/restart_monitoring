@@ -1,0 +1,52 @@
+#!/usr/bin/env ruby
+
+# Restart/refresh all URL monitoring jobs
+require_relative '../config/environment'
+
+puts "🔄 Restarting URL Monitoring Jobs"
+puts "=" * 40
+
+# Step 1: Clear any stuck jobs
+puts "1. Clearing stuck/pending jobs..."
+stuck_jobs = SolidQueue::Job.where(finished_at: nil)
+puts "   Found #{stuck_jobs.count} stuck jobs"
+stuck_jobs.delete_all
+puts "   ✅ Cleared all stuck jobs"
+
+# Step 2: Check active URLs
+active_urls = MonitoredUrl.active
+puts "\n2. Found #{active_urls.count} active URLs to monitor:"
+active_urls.each do |url|
+  puts "   - #{url.description} (every #{url.frequency_minutes} min)"
+end
+
+# Step 3: Restart monitoring for each active URL
+puts "\n3. Starting fresh monitoring jobs..."
+active_urls.each do |url|
+  begin
+    # Force start monitoring (bypass duplicate check for restart)
+    UrlMonitoringJob.perform_later(url.id)
+    puts "   ✅ Started: #{url.description}"
+  rescue => e
+    puts "   ❌ Failed: #{url.description} - #{e.message}"
+  end
+end
+
+# Step 4: Verify jobs were created
+new_jobs = SolidQueue::Job.where(finished_at: nil)
+puts "\n4. Verification:"
+puts "   New jobs scheduled: #{new_jobs.count}"
+puts "   Expected jobs: #{active_urls.count}"
+
+if new_jobs.count == active_urls.count
+  puts "\n🎉 SUCCESS: All monitoring jobs restarted!"
+  puts "💡 Monitor logs with: tail -f log/development.log"
+else
+  puts "\n⚠️  WARNING: Job count mismatch"
+  puts "💡 You may need to check Solid Queue is running: rails solid_queue:start"
+end
+
+puts "\n📊 Current Status:"
+puts "   Active URLs: #{active_urls.count}"
+puts "   Scheduled Jobs: #{new_jobs.count}"
+puts "   Next checks should happen within #{active_urls.minimum(:frequency_minutes) || 'N/A'} minutes"

@@ -1,0 +1,18 @@
+#!/bin/bash
+
+# Combined script to restart monitoring and start Solid Queue
+# Usage: ./bin/start_with_monitoring
+
+echo "🚀 Starting URL Monitor with fresh jobs..."
+echo "=========================================="
+
+# First, restart the monitoring jobs
+echo "📋 Restarting monitoring jobs..."
+rails url_monitor:restart
+
+echo
+echo "🔧 Starting Solid Queue workers..."
+echo "----------------------------------"
+
+# Start Solid Queue
+rails solid_queue:start

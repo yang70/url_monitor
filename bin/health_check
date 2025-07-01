@@ -1,0 +1,34 @@
+#!/usr/bin/env ruby
+
+# Quick health check script for URL monitoring
+require_relative '../config/environment'
+
+puts "🔍 URL Monitor Health Check"
+puts "=" * 40
+
+# Check active URLs
+active_urls = MonitoredUrl.active
+puts "Active URLs: #{active_urls.count}"
+
+# Check scheduled jobs
+pending_jobs = SolidQueue::Job.where(finished_at: nil)
+puts "Pending Jobs: #{pending_jobs.count}"
+
+# Check recent completions
+recent_completions = SolidQueue::Job.where.not(finished_at: nil)
+                                   .where('finished_at > ?', 1.hour.ago)
+                                   .count
+puts "Jobs completed in last hour: #{recent_completions}"
+
+# Check if last_checked is recent
+recently_checked = active_urls.where('last_checked > ?', 10.minutes.ago).count
+puts "URLs checked in last 10 minutes: #{recently_checked}"
+
+puts
+if pending_jobs.count == active_urls.count && recent_completions > 0
+  puts "✅ HEALTHY: Jobs are running normally"
+elsif pending_jobs.count == 0
+  puts "⚠️  WARNING: No jobs scheduled"
+else
+  puts "ℹ️  INFO: System appears to be starting up"
+end

@@ -1,0 +1,96 @@
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2">🔍 URL Monitor Dashboard</h1>
+        <%= link_to "Add New URL", new_monitored_url_path, class: "btn btn-primary" %>
+      </div>
+
+      <% if @monitored_urls.any? %>
+        <div class="row">
+          <% @monitored_urls.each do |url| %>
+            <div class="col-md-6 col-lg-4 mb-4">
+              <div class="card h-100">
+                <div class="card-body">
+                  <h5 class="card-title">
+                    <%= link_to url.description, url, class: "text-decoration-none" %>
+                  </h5>
+                  <p class="card-text">
+                    <small class="text-muted">
+                      <%= link_to url.url.truncate(50), url.url, target: "_blank", class: "text-primary" %>
+                    </small>
+                  </p>
+                  <p class="card-text">
+                    <small class="text-muted">
+                      📧 <%= url.email %>
+                    </small>
+                  </p>
+                  <p class="card-text">
+                    <small class="text-muted">
+                      ⏰ Checks every <%= url.frequency_in_words %>
+                    </small>
+                  </p>
+                  <p class="card-text">
+                    <span class="badge <%= url.status_badge_class %>">
+                      <%= url.status_label %>
+                    </span>
+                  </p>
+                  <% if url.content_selector.present? %>
+                    <p class="card-text">
+                      <small class="text-info">
+                        🎯 Smart monitoring: <%= url.content_selector_type %> selector
+                      </small>
+                    </p>
+                  <% end %>
+                  <% if url.active? %>
+                    <% if url.last_checked %>
+                      <p class="card-text">
+                        <small class="text-success">
+                          ✅ Last checked: <%= time_ago_in_words(url.last_checked) %> ago
+                        </small>
+                      </p>
+                    <% else %>
+                      <p class="card-text">
+                        <small class="text-warning">
+                          ⏳ Monitoring starting...
+                        </small>
+                      </p>
+                    <% end %>
+                  <% else %>
+                    <p class="card-text">
+                      <small class="text-secondary">
+                        ⏸️ Monitoring stopped
+                      </small>
+                    </p>
+                  <% end %>
+                </div>
+                <div class="card-footer">
+                  <div class="btn-group w-100" role="group">
+                    <%= link_to "View", url, class: "btn btn-outline-primary btn-sm" %>
+                    <%= link_to "Edit", edit_monitored_url_path(url), class: "btn btn-outline-secondary btn-sm" %>
+                    <%= link_to "Delete", url,
+                        class: "btn btn-outline-danger btn-sm",
+                        data: {
+                          "turbo-method": "delete",
+                          "turbo-confirm": "Are you sure you want to permanently delete this URL monitor?"
+                        } %>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="text-center py-5">
+          <div class="mb-4">
+            <i class="fas fa-search fa-3x text-muted"></i>
+          </div>
+          <h3 class="text-muted">No URLs being monitored</h3>
+          <p class="text-muted">Start monitoring a URL to get notified when its content changes.</p>
+          <%= link_to "Add Your First URL", new_monitored_url_path, class: "btn btn-primary btn-lg" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>1>MonitoredUrls#index</h1>
+<p>Find me in app/views/monitored_urls/index.html.erb</p>

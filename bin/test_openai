@@ -1,0 +1,68 @@
+#!/usr/bin/env ruby
+# Test script to verify OpenAI API key configuration
+
+require_relative '../config/environment'
+
+puts "🔑 Testing OpenAI API Key Configuration..."
+puts "="*50
+
+# Check if API key is set
+api_key = Rails.application.credentials.openai_api_key || ENV['OPENAI_API_KEY']
+
+if api_key.blank?
+  puts "❌ ERROR: OpenAI API key not found!"
+  puts "Please set OPENAI_API_KEY in your .env file"
+  exit 1
+end
+
+if api_key == 'paste_your_actual_api_key_here'
+  puts "❌ ERROR: Please replace the placeholder with your actual API key!"
+  puts "Edit .env file and set OPENAI_API_KEY=your_actual_key"
+  exit 1
+end
+
+puts "✅ API key found: #{api_key[0..6]}...#{api_key[-4..]}"
+
+# Test API connection
+begin
+  puts "\n🧪 Testing API connection..."
+
+  client = OpenAI::Client.new(access_token: api_key)
+
+  response = client.chat(
+    parameters: {
+      model: "gpt-3.5-turbo",
+      messages: [
+        { role: "user", content: "Reply with exactly: 'API test successful'" }
+      ],
+      max_tokens: 10
+    }
+  )
+
+  result = response.dig("choices", 0, "message", "content")
+
+  if result&.include?("API test successful")
+    puts "✅ SUCCESS: OpenAI API is working correctly!"
+    puts "Response: #{result}"
+  else
+    puts "⚠️  WARNING: API responded but with unexpected result:"
+    puts "Response: #{result}"
+  end
+
+rescue => e
+  puts "❌ ERROR: API test failed!"
+  puts "Error: #{e.message}"
+
+  if e.message.include?("401")
+    puts "\n💡 This looks like an authentication error."
+    puts "Please check that your API key is correct."
+  elsif e.message.include?("429")
+    puts "\n💡 Rate limit exceeded. Please try again in a moment."
+  elsif e.message.include?("insufficient_quota")
+    puts "\n💡 Your OpenAI account may be out of credits."
+    puts "Please check your billing at https://platform.openai.com/account/billing"
+  end
+end
+
+puts "\n" + "="*50
+puts "Configuration test complete!"

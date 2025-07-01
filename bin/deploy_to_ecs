@@ -1,0 +1,63 @@
+#!/bin/bash
+
+# AWS ECS Deployment Script
+# This script builds and deploys the URL Monitor to AWS ECS
+
+set -e
+
+# Configuration
+AWS_REGION="us-east-1"
+ECR_REPO="YOUR_ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/url-monitor"
+CLUSTER_NAME="url-monitor-cluster"
+WEB_SERVICE="url-monitor-web"
+WORKER_SERVICE="url-monitor-worker"
+
+echo "🚀 Deploying URL Monitor to AWS ECS..."
+echo "======================================"
+
+# Step 1: Build and push Docker image
+echo "📦 Building Docker image..."
+docker build -t url-monitor .
+
+echo "🏷️  Tagging image..."
+docker tag url-monitor:latest $ECR_REPO:latest
+
+echo "🔐 Logging into ECR..."
+aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ECR_REPO
+
+echo "📤 Pushing image to ECR..."
+docker push $ECR_REPO:latest
+
+# Step 2: Update task definitions
+echo "📋 Updating task definitions..."
+sed "s/YOUR_ECR_REPO/$ECR_REPO/g" aws/web-task-definition.json > /tmp/web-task-def.json
+sed "s/YOUR_ECR_REPO/$ECR_REPO/g" aws/worker-task-definition.json > /tmp/worker-task-def.json
+
+# Register new task definitions
+echo "📝 Registering web task definition..."
+aws ecs register-task-definition --cli-input-json file:///tmp/web-task-def.json
+
+echo "📝 Registering worker task definition..."
+aws ecs register-task-definition --cli-input-json file:///tmp/worker-task-def.json
+
+# Step 3: Update services
+echo "🔄 Updating web service..."
+aws ecs update-service \
+  --cluster $CLUSTER_NAME \
+  --service $WEB_SERVICE \
+  --force-new-deployment
+
+echo "🔄 Updating worker service..."
+aws ecs update-service \
+  --cluster $CLUSTER_NAME \
+  --service $WORKER_SERVICE \
+  --force-new-deployment
+
+echo "⏳ Waiting for deployments to complete..."
+aws ecs wait services-stable --cluster $CLUSTER_NAME --services $WEB_SERVICE $WORKER_SERVICE
+
+echo "✅ Deployment completed successfully!"
+echo
+echo "🌐 Check your services:"
+echo "Web: https://your-load-balancer-url"
+echo "Logs: aws logs tail /ecs/url-monitor --follow"
